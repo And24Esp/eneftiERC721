@@ -20,7 +20,8 @@ contract MyToken is ERC721, ERC721URIStorage, Ownable {
         _setTokenURI(tokenId, uri);
     }
 
-    // The following functions are overrides required by Solidity.
+    // The following functions are overrides required by Solidity:
+    // (Override functions are in a child (derived) contract and replace or customize a function already defined in a parent (base) contract).
 
     function _burn(uint256 tokenId) internal override(ERC721, ERC721URIStorage) {
         super._burn(tokenId);
