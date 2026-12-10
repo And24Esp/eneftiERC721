@@ -1,57 +1,57 @@
-# Mint an NFT 
+# Mint an NFT
 
-We'll be setting up a Hardhat repo to mint an NFT and then run a script to send it to a pre-defined list of public addresses - those of your friends or any random ones if you want!
+This project deploys an ERC-721 contract to Sepolia and mints one token to the
+wallet configured in `.env`.
 
-### Step 1: Set Up Project Structure Using Hardhat
-1. Clone this repository locally: https://github.com/ChainShot/MintNFT
-2. Open this project up in your IDE of choice
-3. Create a '.env' file at the top-level of the project
-4. Open the '.env' file and add in a 'SEPOLIA_URL'. You can retrieve your API url from the Alchemy Dashboard.
-5. Add a 'PRIVATE_KEY' from a test Sepolia account that holds Sepolia ETH. You can grab Sepolia ETH from the Sepolia Faucet.
+## Requirements
 
-Your '.env' should look like this:
+- Node.js and npm
+- A Sepolia RPC URL (for example, from Alchemy)
+- A test wallet with Sepolia ETH
 
-SEPOLIA_URL=https://eth-sepolia.g.alchemy.com/v2/---
-PRIVATE_KEY=---
+## Setup
 
- Remember, these '.env' variables are used in the 'hardhat.config.js' file, so if you run into any errors make sure you are naming them correctly!
+Install dependencies and make a local environment file:
 
-Project setup done! Let's customize it for our own NFT and our own friends now.
+```powershell
+npm.cmd install
+Copy-Item .env.example .env
+```
 
-### Step 2: Storing Metadata
-It's time to store metadata on IPFS!
+Set `SEPOLIA_URL` and `PRIVATE_KEY` in `.env`. Use a test wallet only, and never
+commit or share `.env`. The config also accepts the older variable names
+`ALCHEMY_SEPOLIA_URL` and `WALLET_PRIVATE_KEY`.
 
-1. First, install IPFS: https://ipfs.tech/#install (either the CLI or desktop app is fine, we recommend checking out the desktop app!)
-2. Upload your image by clicking on "FILES" and then "+ Import".
-3. Click on the image and click "... More".
-4. Click "Share link" to get a URL you can use to access your image on the web. Try it out, put the URL in your browser bar and search.
-5. Click "Copy CID" to get the content identifier for your NFT image.
+Compile the contract:
 
-Next let's upload metadata! You'll create a JSON file representing the standard NFT metadata and store it on IPFS. Let's do this programmatically!
+```powershell
+npm.cmd run compile
+```
 
-6. Open up the file 'ipfs/deploy.js', complete the TODOs to add your NFT image CID and add whichever attributes you desire!
+## Metadata
 
-Once you are happy with your final NFT metadata and image...
+The deploy script uses the metadata URI in `NFT_METADATA_URI`. If it is unset,
+it uses the sample URI in `scripts/deploy.js`. Set it to the IPFS URI of your
+own NFT metadata before deploying.
 
-7. Run 'node ipfs/upload.js'
+The optional `ipfs/upload.js` helper uploads its example metadata through a
+local IPFS HTTP API. Update the image URL and metadata first, and make sure an
+IPFS node exposing that API is running before executing:
 
-8. You will see a new 'CID' output on the terminal. This is the CID to your metadata! You will need it for the Step #4 when we mint your NFT. Copy this CID
+```powershell
+node ipfs/upload.js
+```
 
-Go to your IPFS client you should find your metadata listed on the FILES tab!
+Use the returned CID to set `NFT_METADATA_URI=ipfs://<metadata-cid>` in `.env`.
 
-### Step 3: Create your NFT Contract
-Now it's time to actually deploy our ERC-721 contract from which we will mint our NFTs to ourselves and our friends - the possibilities are endless!
+## Deploy and mint
 
-1. Take a look at the 'contracts/MyToken.sol' file.
-2. Customize your NFT. You can rename the contract, token name and token symbol!
-3. In the scripts folder, open up the file 'deploy.js'.
-4. Modify this file to use the CID from your token metadata and the correct contract name.
-5. Save the file.
+Run:
 
-Now, we are ready to deploy our ERC-721 contract!
+```powershell
+npm.cmd run deploy:sepolia
+```
 
-6. To deploy, run 'npx hardhat run scripts/deploy.js --network sepolia'
-
-If that runs successfully, you will have minted yourself an NFT! Take a look on Sepolia Etherscan or OpenSea Testnet to see if you can find your NFT 
-
-Sometimes it can take a little while for IPFS to discover your metadata. You may need to tell OpenSea to refresh your metadata when it becomes available on the IPFS network. You can also try a pinning service like Pinata.
+The script deploys `MyToken`, then mints a token to the configured wallet and
+waits for the mint transaction to be mined. The wallet must be the contract
+owner to call `safeMint`.

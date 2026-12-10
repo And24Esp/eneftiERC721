@@ -1,19 +1,17 @@
 async function main() {
-  // if you changed the name of the contract, be sure to update this here!
-  const MyToken = await hre.ethers.getContractFactory("tokensitoERC721");
+  const MyToken = await hre.ethers.getContractFactory("MyToken");
 
   const nft = await MyToken.deploy();
-
   await nft.deployed();
 
   console.log("NFT deployed to:", nft.address);
- 
-  // mint one to yourself!
-  const signer0 = await ethers.provider.getSigner(0);
-  // update the IPFS CID to be your metadata CID
-  await nft.safeMint(await signer0.getAddress(), "ipfs://QmeSjSinHpPnmXmspMjwiXyN6zS4E9zccariGR3jxcaWtq");
 
-  console.log("NFT Minted!");
+  const [signer] = await hre.ethers.getSigners();
+  const metadataUri = process.env.NFT_METADATA_URI;
+  const mintTransaction = await nft.safeMint(await signer.getAddress(), metadataUri);
+  await mintTransaction.wait();
+
+  console.log("NFT minted to:", await signer.getAddress());
 }
 
 main()
