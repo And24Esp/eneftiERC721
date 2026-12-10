@@ -55,3 +55,7 @@ npm.cmd run deploy:sepolia
 The script deploys `MyToken`, then mints a token to the configured wallet and
 waits for the mint transaction to be mined. The wallet must be the contract
 owner to call `safeMint`.
+
+## Deployment results
+
+Tests have been minted in the Sepolia Network to the following address: 0x75bE4dc2c9ae44581abcA87E89a66d3006AfC225
